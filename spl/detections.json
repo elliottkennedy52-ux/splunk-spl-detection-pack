@@ -1,0 +1,34 @@
+[
+  {
+    "id": "SPL-DET-001",
+    "name": "Linux Reverse Shell Process Execution",
+    "mitre_technique": "T1059.004",
+    "severity": "CRITICAL",
+    "data_source": "elliott:edr:json",
+    "spl": "index=security sourcetype=\"elliott:edr:json\" rule_id=\"EDR-PROC-001\" | stats count min(_time) as first_seen max(_time) as last_seen values(detail.cmdline) as commands by host, detail.user, mitre_technique | where count >= 1"
+  },
+  {
+    "id": "SPL-DET-002",
+    "name": "YARA Malware Triage Signature Hit",
+    "mitre_technique": "T1027",
+    "severity": "CRITICAL",
+    "data_source": "elliott:edr:json",
+    "spl": "index=security sourcetype=\"elliott:edr:json\" rule_id=\"EDR-YARA-001\" | stats count values(detail.yara_rule) as matched_rules values(detail.path) as file_paths by host, severity, mitre_technique"
+  },
+  {
+    "id": "SPL-DET-003",
+    "name": "Suricata C2 HTTP Beacon & Phishing Host Correlation",
+    "mitre_technique": "T1566.002",
+    "severity": "HIGH",
+    "data_source": "elliott:nids:json",
+    "spl": "index=security sourcetype=\"elliott:nids:json\" signature_id IN (1000001, 1000002, 1000003) | stats count dc(signature_id) as unique_rules values(signature) as alerts values(http_host) as domains by src_ip, dest_ip | where unique_rules >= 2"
+  },
+  {
+    "id": "SPL-DET-004",
+    "name": "Linux SSH Brute-Force Spike Followed by Accepted Login",
+    "mitre_technique": "T1110.001",
+    "severity": "HIGH",
+    "data_source": "linux_secure",
+    "spl": "index=security sourcetype=\"linux_secure\" (\"Failed password\" OR \"Accepted password\") | rex \"from (?<src_ip>\\d+\\.\\d+\\.\\d+\\.\\d+)\" | stats count(eval(searchmatch(\"Failed password\"))) as failed_attempts count(eval(searchmatch(\"Accepted password\"))) as success_logins by src_ip | where failed_attempts >= 5 AND success_logins >= 1"
+  }
+]
